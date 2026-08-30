@@ -1,0 +1,51 @@
+app-id: dev.telic.Telic
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+command: telic
+finish-args:
+  - --share=ipc
+  - --socket=x11
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --socket=session-bus
+  - --device=dri
+  - --share=network
+  - --filesystem=home
+  - --env=GTK_USE_PORTAL=1
+  - --talk-name=org.freedesktop.portal.Desktop
+  - --talk-name=org.freedesktop.portal.Documents
+modules:
+  - name: telic
+    buildsystem: simple
+    build-commands:
+      - ar x telic.deb
+      - tar -xf data.tar.*
+      - mkdir -p /app/telic
+      - cp -r opt/[Tt]elic/* /app/telic/
+      - echo '#!/bin/sh' > telic-launcher
+      - echo 'exec /app/telic/bin/Telic "$@"' >> telic-launcher
+      - install -Dm755 telic-launcher /app/bin/telic
+
+      - DESKTOP_PATH=$(find . -name "*.desktop" | head -n 1) && install -Dm644 "$DESKTOP_PATH" /app/share/applications/dev.telic.Telic.desktop
+      - sed -i 's|^Exec=.*|Exec=telic|' /app/share/applications/dev.telic.Telic.desktop
+      - sed -i 's/^Icon=.*/Icon=dev.telic.Telic/' /app/share/applications/dev.telic.Telic.desktop
+      - install -Dm644 "dev.telic.Telic.png" /app/share/icons/hicolor/512x512/apps/dev.telic.Telic.png
+      - install -Dm644 dev.telic.Telic.metainfo.xml /app/share/metainfo/dev.telic.Telic.metainfo.xml
+    sources:
+      - type: file
+        path: dev.telic.Telic.metainfo.xml
+      - type: file
+        path: dev.telic.Telic.png
+      - type: file
+        url: https://github.com/jonasbina/TelicReleases/releases/download/6.5.5/telic_6.5.5_amd64.deb
+        sha256: "6d7cb0ef8c82ec09647e71f4efcc3802306ca862fb32c76b08577cf4050e2a1a"
+        dest-filename: telic.deb
+        only-arches:
+          - x86_64
+      - type: file
+        url: https://github.com/jonasbina/TelicReleases/releases/download/6.5.5/telic_6.5.5_arm64.deb
+        sha256: "1cc2303e5e5e8ad3883c5a1320003859d15cb7d56a717707d366abba81c2f9c3"
+        dest-filename: telic.deb
+        only-arches:
+          - aarch64
